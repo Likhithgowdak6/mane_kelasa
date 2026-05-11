@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="ಮನೆ-ಕೆಲ್ಸ - ಕೆಲಸಗಾರರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್"/>
+  <title>ನನ್ನ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ | ಮನೆ-ಕೆಲ್ಸ</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .dashboard-hero {
+      background: linear-gradient(135deg, var(--bg2), var(--bg3));
+      padding: 2rem 1.2rem; text-align: center;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .worker-big-avatar {
+      width: 90px; height: 90px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dk));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; margin: 0 auto 1rem;
+      box-shadow: 0 0 0 4px rgba(255,107,53,0.25);
+    }
+    .worker-big-name  { font-size: 1.5rem; font-weight: 900; }
+    .worker-big-skill { color: var(--text-muted); font-size: 0.95rem; margin-top: 4px; }
+    .stats-row { display: flex; gap: 12px; justify-content: center; margin-top: 1.2rem; }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 10px 22px; text-align: center;
+    }
+    .stat-val { font-size: 1.5rem; font-weight: 900; color: var(--primary); }
+    .stat-lbl { font-size: 0.72rem; color: var(--text-muted); }
+    .availability-section { max-width: 480px; margin: 1.5rem auto; padding: 0 1.2rem; }
+    .avail-card {
+      background: var(--card); border: 2px solid var(--card-border);
+      border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem;
+    }
+    .avail-card.is-on  { border-color: var(--green); box-shadow: 0 0 24px rgba(34,197,94,0.15); }
+    .avail-card.is-off { border-color: var(--red);   box-shadow: 0 0 24px rgba(239,68,68,0.1); }
+    .avail-status-text { font-size: 1.3rem; font-weight: 900; margin-bottom: 0.4rem; }
+    .green-text { color: var(--green); } .red-text { color: var(--red); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="navbar-brand" href="index.html">
+    <span class="logo-icon">🏠</span>
+    <div>
+      <span class="brand-text">ಮನೆ-ಕೆಲ್ಸ</span>
+      <span class="brand-sub">Hyper-Local Work Directory</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <button id="lang-toggle-btn" class="nav-btn" onclick="toggleLanguage()">🌐 English</button>
+    <button class="nav-btn" id="logout-btn" onclick="logout()" style="display:none;" data-i18n="nav.logout">ಲಾಗ್ ಔಟ್</button>
+  </div>
+</nav>
+
+<div class="page-content">
+
+  <!-- LOGIN FORM -->
+  <div id="login-section" class="form-page">
+    <br/>
+    <div class="form-card">
+      <h1 class="form-title" data-i18n="dash.loginTitle">🔐 ಲಾಗಿನ್</h1>
+      <p class="form-subtitle" data-i18n="dash.loginSub">ನಿಮ್ಮ ಮೊಬೈಲ್ ನಂಬರ್ ಮತ್ತು PIN ನಮೂದಿಸಿ</p>
+      <form id="login-form" onsubmit="doLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="l-phone" data-i18n="dash.phoneLbl">ಮೊಬೈಲ್ ನಂಬರ್</label>
+          <input class="form-input" id="l-phone" type="tel" required inputmode="numeric" maxlength="10"
+            data-i18n-ph="dash.phonePh" placeholder="10 ಅಂಕಿ ನಂಬರ್"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="l-pin" data-i18n="dash.pinLbl">PIN (4 ಅಂಕಿ)</label>
+          <input class="form-input" id="l-pin" type="password" required inputmode="numeric" maxlength="4"
+            data-i18n-ph="dash.pinPh" placeholder="ನೀವು ನೋಂದಣಿ ಮಾಡಿದ PIN"/>
+        </div>
+        <button type="submit" class="btn btn-primary" id="login-btn" data-i18n="dash.loginBtn">
+          ಲಾಗಿನ್ ಮಾಡಿ →
+        </button>
+      </form>
+      <br/>
+      <div style="text-align:center;">
+        <a href="worker-register.html" class="btn btn-secondary"
+          style="display:inline-flex;width:auto;padding:12px 24px;" data-i18n="dash.newReg">
+          ಹೊಸ ನೋಂದಣಿ ಮಾಡಿ ➕
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard-section" style="display:none;">
+    <div class="dashboard-hero">
+      <div class="worker-big-avatar" id="d-avatar">👷</div>
+      <div class="worker-big-name"  id="d-name">—</div>
+      <div class="worker-big-skill" id="d-skill">—</div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" id="d-rate">—</div>
+          <div class="stat-lbl" data-i18n="dash.rateLabel">ದಿನದ ಕೂಲಿ</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="d-thumbs">—</div>
+          <div class="stat-lbl" data-i18n="dash.thumbsLabel">ಥಂಬ್ಸ್ ಅಪ್ 👍</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="d-area-val">—</div>
+          <div class="stat-lbl" data-i18n="dash.areaLabel">ಏರಿಯಾ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="availability-section">
+      <div class="avail-card" id="avail-card">
+        <p class="avail-status-text" id="avail-text"></p>
+        <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1.2rem;"
+          data-i18n="dash.availNote">ಈ ಟಾಗಲ್ ಮಾಡಿದ ತಕ್ಷಣ ಎಲ್ಲರಿಗೂ ನಿಮ್ಮ ಸ್ಥಿತಿ ತಿಳಿಯುತ್ತದೆ</p>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label" data-i18n="dash.toggleLabel">ಇಂದು ಕೆಲಸಕ್ಕೆ ತಯಾರಿದ್ದೇನೆ</div>
+            <div class="toggle-sub"   data-i18n="dash.toggleSub">ಆನ್ ಮಾಡಿದರೆ ನಿಮ್ಮ ಹೆಸರು ಪಟ್ಟಿಯಲ್ಲಿ ತೋರಿಸುತ್ತದೆ</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="avail-toggle" onchange="toggleAvailability(this)"/>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <p style="color:var(--text-muted);font-size:0.8rem;text-align:center;margin-top:0.5rem;">
+          <span data-i18n="dash.phoneLabel">ಫೋನ್:</span> <span id="d-phone">—</span>
+        </p>
+      </div>
+      <a href="index.html" class="btn btn-secondary" style="display:flex;" data-i18n="dash.viewList">
+        🏠 ಕೆಲಸಗಾರರ ಪಟ್ಟಿ ನೋಡಿ
+      </a>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a href="index.html"><span class="icon">🏠</span><span data-i18n="bnav.home">ಮುಖ್ಯಪುಟ</span></a>
+  <a href="worker-register.html"><span class="icon">➕</span><span data-i18n="bnav.register">ನೋಂದಣಿ</span></a>
+  <a href="worker-dashboard.html" class="active"><span class="icon">👤</span><span data-i18n="bnav.account">ನನ್ನ ಖಾತೆ</span></a>
+</nav>
+
+<div id="toast-container"></div>
+<script src="app.js"></script>
+<script>
+const SKILL_EMOJI = {
+  cleaning:'🧹', gardening:'🌱', cooking:'🍳',
+  security:'🛡️', plumbing:'🔧', other:'👷'
+};
+
+let currentWorker = null;
+let savedPin      = null;
+
+window.addEventListener('DOMContentLoaded', () => {
+  const stored = sessionStorage.getItem('mk_worker');
+  const pin    = sessionStorage.getItem('mk_pin');
+  if (stored && pin) {
+    currentWorker = JSON.parse(stored);
+    savedPin      = pin;
+    showDashboard();
+  }
+});
+
+// Called by applyLanguage when lang changes — re-apply dynamic text
+function onLangChange() {
+  if (currentWorker) {
+    document.getElementById('d-skill').textContent = t('skill.' + currentWorker.skill) || currentWorker.skill;
+    updateAvailUI(currentWorker.is_available);
+  }
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('login-btn');
+  btn.textContent = t('dash.loggingIn');
+  btn.disabled = true;
+  const phone = document.getElementById('l-phone').value.trim();
+  const pin   = document.getElementById('l-pin').value.trim();
+  try {
+    const res  = await fetch('/api/workers/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone, pin })
+    });
+    const data = await res.json();
+    if (!res.ok) { showToast(data.detail || 'Error', 'error'); btn.textContent = t('dash.loginBtn'); btn.disabled = false; return; }
+    currentWorker = data; savedPin = pin;
+    sessionStorage.setItem('mk_worker', JSON.stringify(data));
+    sessionStorage.setItem('mk_pin', pin);
+    showDashboard();
+  } catch(err) {
+    showToast(t('dash.serverErr'), 'error');
+    btn.textContent = t('dash.loginBtn'); btn.disabled = false;
+  }
+}
+
+function showDashboard() {
+  const w = currentWorker;
+  document.getElementById('login-section').style.display     = 'none';
+  document.getElementById('dashboard-section').style.display = 'block';
+  document.getElementById('logout-btn').style.display        = 'inline-flex';
+  document.getElementById('d-avatar').textContent  = SKILL_EMOJI[w.skill] || '👷';
+  document.getElementById('d-name').textContent    = w.name;
+  document.getElementById('d-skill').textContent   = t('skill.' + w.skill) || w.skill;
+  document.getElementById('d-rate').textContent    = `₹${w.daily_rate}`;
+  document.getElementById('d-thumbs').textContent  = w.thumbs_up;
+  document.getElementById('d-area-val').textContent= w.area;
+  document.getElementById('d-phone').textContent   = w.phone;
+  document.getElementById('avail-toggle').checked  = w.is_available;
+  updateAvailUI(w.is_available);
+  applyLanguage();
+}
+
+async function toggleAvailability(checkbox) {
+  const newState = checkbox.checked;
+  checkbox.disabled = true;
+  try {
+    const res  = await fetch(`/api/workers/${currentWorker.id}/availability`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: savedPin, is_available: newState })
+    });
+    const data = await res.json();
+    if (!res.ok) { showToast(data.detail || 'Error', 'error'); checkbox.checked = !newState; checkbox.disabled = false; return; }
+    currentWorker = data.worker;
+    sessionStorage.setItem('mk_worker', JSON.stringify(currentWorker));
+    updateAvailUI(newState);
+    showToast(newState ? t('dash.onMsg') : t('dash.offMsg'), 'success');
+  } catch(err) {
+    showToast(t('dash.netErr'), 'error'); checkbox.checked = !newState;
+  } finally { checkbox.disabled = false; }
+}
+
+function updateAvailUI(isAvail) {
+  const card = document.getElementById('avail-card');
+  const text = document.getElementById('avail-text');
+  card.className = 'avail-card ' + (isAvail ? 'is-on' : 'is-off');
+  text.innerHTML = isAvail
+    ? `<span class="green-text">${t('dash.availOn')}</span>`
+    : `<span class="red-text">${t('dash.availOff')}</span>`;
+}
+
+function logout() {
+  sessionStorage.removeItem('mk_worker');
+  sessionStorage.removeItem('mk_pin');
+  location.reload();
+}
+</script>
+</body>
+</html>

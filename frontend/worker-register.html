@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="ಮನೆ-ಕೆಲ್ಸ - ಹೊಸ ಕೆಲಸಗಾರರ ನೋಂದಣಿ"/>
+  <title>ನೋಂದಣಿ | ಮನೆ-ಕೆಲ್ಸ</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="navbar-brand" href="index.html">
+    <span class="logo-icon">🏠</span>
+    <div>
+      <span class="brand-text">ಮನೆ-ಕೆಲ್ಸ</span>
+      <span class="brand-sub">Hyper-Local Work Directory</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <button id="lang-toggle-btn" class="nav-btn" onclick="toggleLanguage()">🌐 English</button>
+    <a href="index.html" class="nav-btn" data-i18n="nav.back">← ಹಿಂದೆ</a>
+  </div>
+</nav>
+
+<div class="page-content">
+  <div class="form-page">
+    <br/>
+    <div class="form-card">
+      <h1 class="form-title" data-i18n="reg.title">➕ ಹೊಸ ನೋಂದಣಿ</h1>
+      <p class="form-subtitle" data-i18n="reg.subtitle">ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ — ಕೆಲಸ ಸಿಗಲಿ!</p>
+
+      <form id="register-form" onsubmit="registerWorker(event)">
+        <div class="form-group">
+          <label class="form-label" for="name" data-i18n="reg.name">ಹೆಸರು *</label>
+          <input class="form-input" id="name" type="text" required autocomplete="name"
+            data-i18n-ph="reg.namePh" placeholder="ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="phone" data-i18n="reg.phone">ಮೊಬೈಲ್ ನಂಬರ್ *</label>
+          <input class="form-input" id="phone" type="tel" required
+            pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel"
+            data-i18n-ph="reg.phonePh" placeholder="10 ಅಂಕಿ ಮೊಬೈಲ್ ನಂಬರ್"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="skill" data-i18n="reg.skill">ಕೌಶಲ / ಕೆಲಸದ ವಿಧ *</label>
+          <select class="form-select" id="skill" required>
+            <option value="" disabled selected data-i18n="reg.skillPh">ಕೆಲಸ ಆಯ್ಕೆ ಮಾಡಿ</option>
+            <option value="cleaning"  data-i18n="sk.cleaning">🧹 ಮನೆಕೆಲಸ (Cleaning)</option>
+            <option value="gardening" data-i18n="sk.gardening">🌱 ತೋಟಗಾರಿಕೆ (Gardening)</option>
+            <option value="cooking"   data-i18n="sk.cooking">🍳 ಅಡುಗೆ (Cooking)</option>
+            <option value="security"  data-i18n="sk.security">🛡️ ಕಾವಲು (Security)</option>
+            <option value="plumbing"  data-i18n="sk.plumbing">🔧 ಪ್ಲಂಬಿಂಗ್ (Plumbing)</option>
+            <option value="other"     data-i18n="sk.other">👷 ಇತರೆ (Other)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="area" data-i18n="reg.area">ಏರಿಯಾ / ಬೀದಿ *</label>
+          <input class="form-input" id="area" type="text" required
+            data-i18n-ph="reg.areaPh" placeholder="ಉದಾ: ಗಾಂಧಿ ನಗರ, 5ನೇ ಮುಖ್ಯರಸ್ತೆ"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="rate" data-i18n="reg.rate">ದಿನದ ಕೂಲಿ (₹) *</label>
+          <input class="form-input" id="rate" type="number" min="50" max="5000" required
+            data-i18n-ph="reg.ratePh" placeholder="ಉದಾ: 400"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pin" data-i18n="reg.pin">4 ಅಂಕಿಯ PIN *</label>
+          <input class="form-input" id="pin" type="password"
+            pattern="[0-9]{4}" maxlength="4" required inputmode="numeric"
+            data-i18n-ph="reg.pinPh" placeholder="ನೀವೇ ಆಯ್ಕೆ ಮಾಡಿ"/>
+          <small id="pin-hint" style="color:var(--text-muted);font-size:0.8rem;margin-top:4px;display:block;"
+            data-i18n="reg.pinHint">⚠️ ಈ PIN ಯಾರಿಗೂ ಹೇಳಬೇಡಿ. ಇದು ನಿಮ್ಮ ಲಾಗಿನ್ ಪಾಸ್‌ವರ್ಡ್.</small>
+        </div>
+        <button type="submit" class="btn btn-primary" id="submit-btn" data-i18n="reg.submit">
+          ✅ ನೋಂದಣಿ ಮಾಡಿ
+        </button>
+      </form>
+
+      <div id="success-msg" style="display:none;text-align:center;margin-top:1.5rem;">
+        <div style="font-size:3rem;margin-bottom:0.5rem;">🎉</div>
+        <h2 style="color:var(--green);font-size:1.3rem;margin-bottom:0.4rem;" data-i18n="reg.successTitle">ನೋಂದಣಿ ಯಶಸ್ವಿಯಾಗಿದೆ!</h2>
+        <p style="color:var(--text-muted);margin-bottom:1.2rem;" data-i18n="reg.successMsg">ನಿಮ್ಮ ಖಾತೆ ರಚಿಸಲಾಗಿದೆ.</p>
+        <a href="worker-dashboard.html" class="btn btn-primary" style="display:inline-flex;" data-i18n="reg.goDash">
+          👤 ನನ್ನ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಿರಿ
+        </a>
+      </div>
+    </div>
+    <br/>
+    <div style="text-align:center;">
+      <a href="worker-dashboard.html" class="btn btn-secondary"
+        style="display:inline-flex;width:auto;padding:12px 28px;" data-i18n="reg.alreadyReg">
+        ಈಗಾಗಲೇ ನೋಂದಣಿ ಆಗಿದ್ದೀರಾ? ಲಾಗಿನ್ ಮಾಡಿ →
+      </a>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a href="index.html"><span class="icon">🏠</span><span data-i18n="bnav.home">ಮುಖ್ಯಪುಟ</span></a>
+  <a href="worker-register.html" class="active"><span class="icon">➕</span><span data-i18n="bnav.register">ನೋಂದಣಿ</span></a>
+  <a href="worker-dashboard.html"><span class="icon">👤</span><span data-i18n="bnav.account">ನನ್ನ ಖಾತೆ</span></a>
+</nav>
+
+<div id="toast-container"></div>
+<script src="app.js"></script>
+<script>
+async function registerWorker(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = t('reg.submitting');
+  btn.disabled = true;
+
+  const payload = {
+    name:       document.getElementById('name').value.trim(),
+    phone:      document.getElementById('phone').value.trim(),
+    skill:      document.getElementById('skill').value,
+    area:       document.getElementById('area').value.trim(),
+    daily_rate: parseInt(document.getElementById('rate').value),
+    pin:        document.getElementById('pin').value.trim(),
+  };
+
+  try {
+    const res  = await fetch('/api/workers/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.detail || 'Error', 'error');
+      btn.textContent = t('reg.submit');
+      btn.disabled = false;
+      return;
+    }
+    document.getElementById('register-form').style.display = 'none';
+    document.getElementById('success-msg').style.display   = 'block';
+    applyLanguage();
+    showToast(t('reg.successTitle'), 'success');
+  } catch(err) {
+    showToast(t('dash.serverErr'), 'error');
+    btn.textContent = t('reg.submit');
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>

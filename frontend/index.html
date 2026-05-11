@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="ಮನೆ-ಕೆಲ್ಸ - ನಿಮ್ಮ ಏರಿಯಾದ ಕೆಲಸಗಾರರನ್ನು ಹುಡುಕಿ"/>
+  <title>ಮನೆ-ಕೆಲ್ಸ | Mane-Kelsa</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#FF6B35"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="navbar-brand" href="index.html">
+    <span class="logo-icon">🏠</span>
+    <div>
+      <span class="brand-text">ಮನೆ-ಕೆಲ್ಸ</span>
+      <span class="brand-sub">Hyper-Local Work Directory</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <button id="lang-toggle-btn" class="nav-btn" onclick="toggleLanguage()">🌐 English</button>
+    <a href="worker-register.html" class="nav-btn" data-i18n="nav.register">+ ನೋಂದಣಿ</a>
+    <a href="worker-dashboard.html" class="nav-btn" data-i18n="nav.myAccount">ನನ್ನ ಖಾತೆ</a>
+  </div>
+</nav>
+
+<div class="page-content">
+  <div class="hero">
+    <h1 data-i18n="hero.title">ಹತ್ತಿರದ ಕೆಲಸಗಾರರು</h1>
+    <p data-i18n="hero.sub">ನಿಮ್ಮ ಏರಿಯಾದಲ್ಲಿ ಇಂದು ಲಭ್ಯವಿರುವ ಕೆಲಸಗಾರರು</p>
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      <span id="live-count" data-i18n="live.loading">ಲೋಡ್ ಆಗುತ್ತಿದೆ...</span>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-chip active" data-skill="all"      onclick="filterWorkers('all',this)"      data-i18n="f.all">🔍 ಎಲ್ಲರೂ</button>
+    <button class="filter-chip"        data-skill="cleaning" onclick="filterWorkers('cleaning',this)" data-i18n="f.cleaning">🧹 ಮನೆಕೆಲಸ</button>
+    <button class="filter-chip"        data-skill="gardening"onclick="filterWorkers('gardening',this)"data-i18n="f.gardening">🌱 ತೋಟಗಾರಿಕೆ</button>
+    <button class="filter-chip"        data-skill="cooking"  onclick="filterWorkers('cooking',this)"  data-i18n="f.cooking">🍳 ಅಡುಗೆ</button>
+    <button class="filter-chip"        data-skill="security" onclick="filterWorkers('security',this)" data-i18n="f.security">🛡️ ಕಾವಲು</button>
+    <button class="filter-chip"        data-skill="plumbing" onclick="filterWorkers('plumbing',this)" data-i18n="f.plumbing">🔧 ಪ್ಲಂಬಿಂಗ್</button>
+  </div>
+
+  <div class="workers-section">
+    <p class="section-title" id="section-title"></p>
+    <div class="workers-grid" id="workers-grid">
+      <div class="loader"><div class="spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="active">
+    <span class="icon">🏠</span><span data-i18n="bnav.home">ಮುಖ್ಯಪುಟ</span>
+  </a>
+  <a href="worker-register.html">
+    <span class="icon">➕</span><span data-i18n="bnav.register">ನೋಂದಣಿ</span>
+  </a>
+  <a href="worker-dashboard.html">
+    <span class="icon">👤</span><span data-i18n="bnav.account">ನನ್ನ ಖಾತೆ</span>
+  </a>
+</nav>
+
+<div id="toast-container"></div>
+<script src="app.js"></script>
+<script>
+  let allWorkers = [];
+  let currentFilter = 'all';
+
+  const SKILL_EMOJI = {
+    cleaning:'🧹', gardening:'🌱', cooking:'🍳',
+    security:'🛡️', plumbing:'🔧', other:'👷'
+  };
+
+  // Called by i18n system when language changes — re-renders cards
+  function onLangChange() {
+    applyLanguage();
+    const filtered = currentFilter === 'all'
+      ? allWorkers
+      : allWorkers.filter(w => w.skill === currentFilter);
+    renderWorkers(filtered);
+    updateLiveCount(allWorkers);
+  }
+
+  async function loadWorkers() {
+    try {
+      const res  = await fetch('/api/workers');
+      allWorkers = await res.json();
+      renderWorkers(allWorkers);
+      updateLiveCount(allWorkers);
+    } catch(e) {
+      document.getElementById('workers-grid').innerHTML =
+        `<div class="empty-state"><span class="icon">⚠️</span><p>${t('card.error')}</p></div>`;
+    }
+  }
+
+  function updateLiveCount(workers) {
+    const avail = workers.filter(w => w.is_available).length;
+    document.getElementById('live-count').textContent =
+      currentLang === 'kn' ? `${avail} ಜನ ಇಂದು ಲಭ್ಯ` : `${avail} available today`;
+  }
+
+  function filterWorkers(skill, btn) {
+    currentFilter = skill;
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    const filtered = skill === 'all' ? allWorkers : allWorkers.filter(w => w.skill === skill);
+    renderWorkers(filtered);
+  }
+
+  function renderWorkers(workers) {
+    const grid  = document.getElementById('workers-grid');
+    const title = document.getElementById('section-title');
+    if (!workers.length) {
+      grid.innerHTML = `<div class="empty-state"><span class="icon">🔍</span><p>${t('card.noWorkers')}</p></div>`;
+      title.textContent = currentLang === 'kn' ? '0 ಕೆಲಸಗಾರರು' : '0 Workers';
+      return;
+    }
+    const avail = workers.filter(w => w.is_available).length;
+    title.textContent = currentLang === 'kn'
+      ? `${workers.length} ಕೆಲಸಗಾರರು · ${avail} ಇಂದು ಲಭ್ಯ`
+      : `${workers.length} Workers · ${avail} Available Today`;
+    grid.innerHTML = workers.map(w => workerCard(w)).join('');
+  }
+
+  function workerCard(w) {
+    const emoji    = SKILL_EMOJI[w.skill] || '👷';
+    const skillLbl = t('skill.' + w.skill) || w.skill_label;
+    const avClass  = w.is_available ? 'available' : 'unavailable-b';
+    const avText   = w.is_available ? t('card.avail') : t('card.unavail');
+    return `
+    <div class="worker-card ${w.is_available ? '' : 'unavailable'}" id="card-${w.id}">
+      <div class="card-header">
+        <div class="avatar">${emoji}</div>
+        <div class="worker-info">
+          <div class="worker-name">${w.name}</div>
+          <div class="worker-area">📍 ${w.area}</div>
+        </div>
+        <span class="availability-badge ${avClass}">${avText}</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-badge">${skillLbl}</span>
+        <span class="rate-text">₹${w.daily_rate}${t('card.perday')}</span>
+      </div>
+      <div class="card-actions">
+        <a href="tel:${w.phone}" class="btn btn-call">${t('card.call')}</a>
+        <button class="btn btn-thumb" id="thumb-${w.id}" onclick="thumbsUp(${w.id},this)">
+          👍 ${w.thumbs_up}
+        </button>
+      </div>
+    </div>`;
+  }
+
+  async function thumbsUp(id, btn) {
+    btn.classList.add('liked'); btn.disabled = true;
+    try {
+      const res  = await fetch(`/api/workers/${id}/rate`, { method: 'POST' });
+      const data = await res.json();
+      btn.innerHTML = `👍 ${data.thumbs_up}`;
+      showToast(t('card.thanks'), 'success');
+    } catch(e) { btn.disabled = false; }
+  }
+
+  function connectWS() {
+    const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(`${protocol}://${location.host}/ws`);
+    ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+      if (msg.type === 'availability_update') {
+        const idx = allWorkers.findIndex(w => w.id === msg.worker.id);
+        if (idx !== -1) allWorkers[idx] = msg.worker; else allWorkers.push(msg.worker);
+        const filtered = currentFilter === 'all' ? allWorkers : allWorkers.filter(w => w.skill === currentFilter);
+        renderWorkers(filtered);
+        updateLiveCount(allWorkers);
+        const status = msg.worker.is_available ? t('status.avail') : t('status.unavail');
+        showToast(`${msg.worker.name} ${currentLang==='kn'?'ಈಗ':'is now'} ${status}`, 'success');
+      }
+    };
+    ws.onclose = () => setTimeout(connectWS, 3000);
+  }
+
+  loadWorkers();
+  connectWS();
+</script>
+</body>
+</html>
